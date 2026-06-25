@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>FRANK TOOLS</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+<body>
+
+    <!-- ===== ROTATING GEOMETRIC BACKGROUND ===== -->
+    <div class="geometric-bg">
+        <div class="hex-grid">
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+            <div class="hex"></div>
+        </div>
+    </div>
+
+    <!-- Animated Background (binary rain + glows) -->
+    <canvas id="bgCanvas"></canvas>
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+    <div class="bg-glow-3"></div>
+    <div class="bg-glow-4"></div>
+    <div class="scanline"></div>
+
+    <!-- Glass Card -->
+    <div class="glass-wrapper">
+        <div class="glass-card" id="mainCard">
+            <div class="card-border-glow"></div>
+
+            <!-- ===== CARD HEADER – Three sections ===== -->
+            <div class="card-header">
+                <!-- LEFT: Live Status Dot -->
+                <div class="header-left">
+                    <div class="status-dot">
+                        <span class="dot"></span>
+                        <span class="dot-label">Live</span>
+                    </div>
+                </div>
+
+                <!-- CENTER: Title & Subtitle -->
+                <div class="header-center">
+                    <div class="header-text">
+                        <h1 class="card-title">𝐅𝐑𝐀𝐍𝐊 𝐓𝐎𝐎𝐋𝐒</h1>
+                        <p class="card-subtitle">𝙱𝚈 : 𝑩𝑶𝑺𝑺_𝕱</p>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Burger Menu -->
+                <div class="header-right">
+                    <div class="burger-menu" id="burgerMenu">
+                        <div class="burger-icon" id="burgerIcon">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <div class="burger-dropdown" id="burgerDropdown"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== TOOLS GRID ===== -->
+            <div id="toolsContainer" class="tools-grid"></div>
+            <div id="emptyState" class="empty-state">
+                <div class="empty-icon">🔨</div>
+                <p>No tools available yet</p>
+                <p class="empty-hint">Admin can add tools from the menu</p>
+            </div>
+
+            <!-- ===== FOOTER – fully centered ===== -->
+            <div class="card-footer">
+                <div class="footer-center">
+                    <div class="footer-line">
+                        <span class="footer-label">DEVELOPED BY :</span>
+                        <a href="https://web.facebook.com/adaro.frank.3" target="_blank" rel="noopener noreferrer" class="dev-link">FRANKIE .A</a>
+                    </div>
+                    <div class="footer-line">
+                        <span class="footer-envelope">📧</span>
+                        <a href="https://web.facebook.com/adaro.frank.3" target="_blank" rel="noopener noreferrer" class="dev-link message-link">MESSAGE HIM FOR INQUIRIES</a>
+                    </div>
+                </div>
+                <div class="footer-meta">
+                    <span class="footer-text">✦ v2.0</span>
+                    <span class="footer-dot">●</span>
+                    <span class="footer-text">secure</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODALS ===== -->
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-box" style="max-width:400px;">
+            <span class="modal-close" data-close="loginModal">&times;</span>
+            <div class="modal-icon">🔐</div>
+            <h2>Admin Login</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" autocomplete="off" placeholder="Enter username" />
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" />
+                </div>
+                <button type="submit">ACCESS</button>
+                <div id="loginError" class="error"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tool Viewer Modal -->
+    <div id="toolViewerModal" class="modal-overlay">
+        <div class="modal-box modal-tool">
+            <span class="modal-close" data-close="toolViewerModal">&times;</span>
+            <h2 id="toolViewerTitle">🔧 Tool</h2>
+            <iframe id="toolIframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+    </div>
+
+    <!-- Tool Login Modal -->
+    <div id="toolLoginModal" class="modal-overlay">
+        <div class="modal-box" style="max-width:400px;">
+            <span class="modal-close" data-close="toolLoginModal">&times;</span>
+            <div class="modal-icon">🔐</div>
+            <h2 id="toolLoginTitle">Login Required</h2>
+            <p style="color:#8f8;text-align:center;margin-bottom:1rem;font-size:0.85rem;">Enter credentials to access this tool</p>
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="toolLoginUsername" placeholder="Username" />
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="toolLoginPassword" placeholder="Password" />
+            </div>
+            <button id="toolLoginSubmit">Access Tool</button>
+            <div id="toolLoginError" class="error"></div>
+            <input type="hidden" id="toolLoginToolId" />
+        </div>
+    </div>
+
+    <!-- Add Tool Modal -->
+    <div id="addToolModal" class="modal-overlay">
+        <div class="modal-box" style="max-width:500px;">
+            <span class="modal-close" data-close="addToolModal">&times;</span>
+            <div class="modal-icon">➕</div>
+            <h2>Add Tool</h2>
+            <form id="addToolForm">
+                <input type="text" id="toolTitle" placeholder="Tool Title" required />
+                <input type="url" id="toolUrl" placeholder="Tool URL (https://...)" required />
+                <div style="margin:0.5rem 0;">
+                    <label style="color:#0f0;cursor:pointer;display:flex;align-items:center;gap:0.5rem;">
+                        <input type="checkbox" id="toolRequiresLogin" /> Requires Login
+                    </label>
+                </div>
+                <button type="submit">💾 Save Tool</button>
+                <input type="hidden" id="toolEditId" />
+            </form>
+        </div>
+    </div>
+
+    <!-- Manage Logins Modal -->
+    <div id="manageLoginsModal" class="modal-overlay">
+        <div class="modal-box">
+            <span class="modal-close" data-close="manageLoginsModal">&times;</span>
+            <div class="modal-icon">🔐</div>
+            <h2>Manage Logins</h2>
+            <form id="addLoginForm">
+                <select id="loginToolSelect" required>
+                    <option value="">Select a tool...</option>
+                </select>
+                <input type="text" id="loginUsername" placeholder="Login Username" required />
+                <input type="password" id="loginPassword" placeholder="Login Password" required />
+                <button type="submit">💾 Save Login</button>
+            </form>
+            <h3 style="color:#0f0;margin-top:1rem;font-size:0.9rem;border-bottom:1px solid #333;padding-bottom:0.3rem;">Existing Logins</h3>
+            <div id="loginListContainer" class="item-list"></div>
+        </div>
+    </div>
+
+    <!-- Manage Users Modal -->
+    <div id="manageUsersModal" class="modal-overlay">
+        <div class="modal-box">
+            <span class="modal-close" data-close="manageUsersModal">&times;</span>
+            <div class="modal-icon">👤</div>
+            <h2>Manage Users</h2>
+            <form id="addUserForm">
+                <input type="text" id="userUsername" placeholder="Username" required />
+                <input type="password" id="userPassword" placeholder="Password" required />
+                <div style="margin:0.5rem 0;">
+                    <label style="color:#0f0;cursor:pointer;display:flex;align-items:center;gap:0.5rem;">
+                        <input type="checkbox" id="userIsAdmin" /> Admin
+                    </label>
+                </div>
+                <button type="submit">💾 Save User</button>
+            </form>
+            <h3 style="color:#0f0;margin-top:1rem;font-size:0.9rem;border-bottom:1px solid #333;padding-bottom:0.3rem;">Existing Users</h3>
+            <div id="userListContainer" class="item-list"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
